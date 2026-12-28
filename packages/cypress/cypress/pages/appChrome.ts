@@ -39,6 +39,19 @@ class AppChrome {
     this.findProjectSelectorDialog().should('not.exist');
   }
 
+  findSwitchProjectModal() {
+    return cy.findByTestId('switch-project-modal');
+  }
+
+  confirmProjectSwitch() {
+    this.findSwitchProjectModal().findByTestId('confirm-project-switch').click();
+  }
+
+  cancelProjectSwitch() {
+    this.findSwitchProjectModal().findByTestId('cancel-project-switch').click();
+    this.findSwitchProjectModal().should('not.exist');
+  }
+
   findCreateProjectButton() {
     return this.findProjectSelectorDialog().findByTestId('create-project');
   }
