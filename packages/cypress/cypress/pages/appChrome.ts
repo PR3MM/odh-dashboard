@@ -34,9 +34,30 @@ class AppChrome {
 
   selectWorkingProject(name: string) {
     this.findWorkingProjectSelector().click();
-    this.findWorkingProjectOption(name).click();
-    this.findWorkingProjectSubmitButton().click();
+    this.findProjectSelectorDialog().then(($dialog) => {
+      const projectHref = `/projects/${encodeURIComponent(name)}`;
+      if ($dialog.find(`a[href="${projectHref}"]`).length > 0) {
+        this.findProjectSelectorDialog().findByTestId('modal-cancel-button').click();
+        return;
+      }
+
+      this.findWorkingProjectOption(name).click();
+      this.findWorkingProjectSubmitButton().click();
+    });
     this.findProjectSelectorDialog().should('not.exist');
+  }
+
+  findSwitchProjectModal() {
+    return cy.findByTestId('switch-project-modal');
+  }
+
+  confirmProjectSwitch() {
+    this.findSwitchProjectModal().findByTestId('confirm-project-switch').click();
+  }
+
+  cancelProjectSwitch() {
+    this.findSwitchProjectModal().findByTestId('cancel-project-switch').click();
+    this.findSwitchProjectModal().should('not.exist');
   }
 
   findCreateProjectButton() {
