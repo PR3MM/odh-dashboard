@@ -132,7 +132,12 @@ describe('Model Serving unified project selector', () => {
     modelServingGlobal.visit(projectB.name);
     expectDeployments(projectB, projectA);
 
-    appChrome.selectWorkingProject(projectB.name);
+    appChrome.findWorkingProjectSelector().click();
+    appChrome.findWorkingProjectOption(projectB.name).click();
+    appChrome.findWorkingProjectSubmitButton().should('be.disabled');
+    appChrome.findProjectSelectorDialog().findByTestId('modal-cancel-button').click();
+    appChrome.findProjectSelectorDialog().should('not.exist');
+    appChrome.findSwitchProjectModal().should('not.exist');
     expectDeployments(projectB, projectA);
   });
 

@@ -34,9 +34,8 @@ class AppChrome {
 
   selectWorkingProject(name: string) {
     this.findWorkingProjectSelector().click();
-    this.findProjectSelectorDialog().then(($dialog) => {
-      const projectHref = `/projects/${encodeURIComponent(name)}`;
-      if ($dialog.find(`a[href="${projectHref}"]`).length > 0) {
+    this.findWorkingProjectOption(name).then(($option) => {
+      if ($option.find('[aria-label="Selected project"]').length > 0) {
         this.findProjectSelectorDialog().findByTestId('modal-cancel-button').click();
         return;
       }

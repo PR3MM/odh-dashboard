@@ -76,6 +76,16 @@ const expectProviders = (project: typeof projectA, previous: typeof projectA) =>
   externalProvidersPage.findProjectSelector().should('not.exist');
 };
 
+const switchToProjectBAndReload = (resource: string, expectResources: typeof expectModels) => {
+  appChrome.selectWorkingProject(projectB.name);
+
+  cy.wait(`@${projectB.name}-${resource}`);
+  expectResources(projectB, projectA);
+
+  cy.reload();
+  expectResources(projectB, projectA);
+};
+
 describe('MaaS external resources unified project selection', () => {
   beforeEach(() => {
     asProductAdminUser();
@@ -112,26 +122,14 @@ describe('MaaS external resources unified project selection', () => {
     externalModelsPage.visit(projectA.name);
     expectModels(projectA, projectB);
 
-    appChrome.selectWorkingProject(projectB.name);
-
-    cy.wait(`@${projectB.name}-models`);
-    expectModels(projectB, projectA);
-
-    cy.reload();
-    expectModels(projectB, projectA);
+    switchToProjectBAndReload('models', expectModels);
   });
 
   it('should show external providers from the project selected in the masthead', () => {
     externalProvidersPage.visit(projectA.name);
     expectProviders(projectA, projectB);
 
-    appChrome.selectWorkingProject(projectB.name);
-
-    cy.wait(`@${projectB.name}-providers`);
-    expectProviders(projectB, projectA);
-
-    cy.reload();
-    expectProviders(projectB, projectA);
+    switchToProjectBAndReload('providers', expectProviders);
   });
 
   it('should follow browser history across projects', () => {
