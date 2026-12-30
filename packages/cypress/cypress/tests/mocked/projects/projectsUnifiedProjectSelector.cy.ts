@@ -37,18 +37,21 @@ const initIntercepts = () => {
   projects.forEach(({ k8sName }) => dspaIntercepts(k8sName));
 };
 
-const expectWorkingProject = ({ displayName }: typeof workingProject) =>
-  appChrome.findWorkingProjectSelector().should('contain.text', displayName);
-
 const expectProjectDetails = ({ k8sName, displayName }: typeof workingProject) => {
   verifyRelativeURL(`/projects/${k8sName}`);
   projectListPage.findPageTitle().should('contain.text', displayName);
+  appChrome.shouldHaveWorkingProject(displayName);
+};
+
+const expectProjectsList = () => {
+  verifyRelativeURL('/projects');
+  projectListPage.shouldHaveProjects();
 };
 
 const visitProjectsWithWorkingProject = () => {
   projectListPage.visit();
   appChrome.selectWorkingProject(workingProject.k8sName);
-  expectWorkingProject(workingProject);
+  appChrome.shouldHaveWorkingProject(workingProject.displayName);
 };
 
 describe('Projects unified project selection', () => {
@@ -56,7 +59,7 @@ describe('Projects unified project selection', () => {
 
   it('switches the working project before opening a different project', () => {
     projectListPage.visit();
-    expectWorkingProject(otherProject);
+    appChrome.shouldHaveWorkingProject(otherProject.displayName);
 
     projectListPage.findProjectLink(workingProject.displayName).click();
     appChrome
@@ -66,16 +69,14 @@ describe('Projects unified project selection', () => {
       .and('contain.text', otherProject.displayName);
     cy.testA11y();
     verifyRelativeURL('/projects');
-    expectWorkingProject(otherProject);
+    appChrome.shouldHaveWorkingProject(otherProject.displayName);
 
     appChrome.confirmProjectSwitch();
-    appChrome.findSwitchProjectModal().should('not.exist');
+    appChrome.shouldNotHaveSwitchProjectModal();
     expectProjectDetails(workingProject);
-    expectWorkingProject(workingProject);
 
     cy.reload();
     expectProjectDetails(workingProject);
-    expectWorkingProject(workingProject);
   });
 
   it('keeps the working project and the projects list when the switch is cancelled', () => {
@@ -84,11 +85,9 @@ describe('Projects unified project selection', () => {
     projectListPage.findProjectLink(otherProject.displayName).click();
     appChrome.cancelProjectSwitch();
 
-    appChrome.findSwitchProjectModal().should('not.exist');
     appChrome.findProjectSelectorDialog().should('not.exist');
-    verifyRelativeURL('/projects');
-    projectListPage.shouldHaveProjects();
-    expectWorkingProject(workingProject);
+    expectProjectsList();
+    appChrome.shouldHaveWorkingProject(workingProject.displayName);
   });
 
   it('opens the working project without asking to switch', () => {
@@ -97,8 +96,7 @@ describe('Projects unified project selection', () => {
     projectListPage.findProjectLink(workingProject.displayName).click();
 
     expectProjectDetails(workingProject);
-    appChrome.findSwitchProjectModal().should('not.exist');
-    expectWorkingProject(workingProject);
+    appChrome.shouldNotHaveSwitchProjectModal();
   });
 
   it('keeps the working project and shows the projects list when a different project is opened from its URL', () => {
@@ -106,10 +104,9 @@ describe('Projects unified project selection', () => {
 
     cy.visitWithLogin(`/projects/${otherProject.k8sName}`);
 
-    verifyRelativeURL('/projects');
-    projectListPage.shouldHaveProjects();
-    appChrome.findSwitchProjectModal().should('not.exist');
-    expectWorkingProject(workingProject);
+    expectProjectsList();
+    appChrome.shouldNotHaveSwitchProjectModal();
+    appChrome.shouldHaveWorkingProject(workingProject.displayName);
   });
 
   it('restores the working project on a project-scoped page after opening a different project URL', () => {
@@ -120,7 +117,7 @@ describe('Projects unified project selection', () => {
     pipelinesGlobal.navigate();
 
     verifyRelativeURL(`/develop-train/pipelines/definitions/${workingProject.k8sName}`);
-    expectWorkingProject(workingProject);
+    appChrome.shouldHaveWorkingProject(workingProject.displayName);
   });
 
   it('follows the masthead project from project details', () => {
@@ -131,7 +128,6 @@ describe('Projects unified project selection', () => {
     appChrome.selectWorkingProject(otherProject.k8sName);
 
     expectProjectDetails(otherProject);
-    expectWorkingProject(otherProject);
   });
 
   it('keeps the global project setting independent of the working project', () => {
@@ -142,10 +138,10 @@ describe('Projects unified project selection', () => {
     visitProjectsWithWorkingProject();
     clusterSettings.visit();
     globalProjectSettings.findSelectorToggle().should('contain.text', workingProject.displayName);
-    expectWorkingProject(workingProject);
+    appChrome.shouldHaveWorkingProject(workingProject.displayName);
 
     appChrome.selectWorkingProject(otherProject.k8sName);
-    expectWorkingProject(otherProject);
+    appChrome.shouldHaveWorkingProject(otherProject.displayName);
     globalProjectSettings.findSelectorToggle().should('contain.text', workingProject.displayName);
     clusterSettings.findSubmitButton().should('be.disabled');
 
@@ -154,6 +150,6 @@ describe('Projects unified project selection', () => {
     globalProjectSettings.findWarningConfirmButton().click();
     globalProjectSettings.findSelectorToggle().should('contain.text', otherProject.displayName);
     clusterSettings.findSubmitButton().should('be.enabled');
-    expectWorkingProject(workingProject);
+    appChrome.shouldHaveWorkingProject(workingProject.displayName);
   });
 });

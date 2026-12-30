@@ -20,6 +20,16 @@ class AppChrome {
     return cy.findByTestId('working-project-selector');
   }
 
+  shouldHaveWorkingProject(displayName: string) {
+    this.findWorkingProjectSelector().should('contain.text', displayName);
+    return this;
+  }
+
+  shouldNotHaveSwitchProjectModal() {
+    this.findSwitchProjectModal().should('not.exist');
+    return this;
+  }
+
   findProjectSelectorDialog() {
     return cy.findByRole('dialog', { name: 'Project selector' });
   }
